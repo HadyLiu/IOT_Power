@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-09
+
+### 新增
+- 远程控制 Cursor skill `iot-power-remote`：源文件 `.cursor/skills/iot-power-remote/SKILL.md`。便携包放在 `cursor-skill/`，`.deb` 安装到 `/usr/share/iot-power/cursor-skill/`，Release 另附 `IOT_Power-<版本>-cursor-skill.zip`。
+- 用户手册与测试用例写入 HTTP 远程控制测试命令（`voltage` / `current`，单位 V / A）。TC-48 的请求体与实现对齐。
+
 ## [0.3.0] - 2026-11-04
 
 ### 新增（M1 代码）
@@ -96,5 +102,6 @@
 ### 移除
 - `PD_Pocket上位机_产品文档.md`：内容已拆分整理进 PRD / 界面设计 / 架构设计。
 
-[Unreleased]: https://github.com/待定/IOT_Power/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.0...v0.3.1
 [0.1.0]: https://github.com/待定/IOT_Power/releases/tag/v0.1.0

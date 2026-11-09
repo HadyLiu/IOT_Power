@@ -2,7 +2,7 @@
 
 基于 **Rust + egui/eframe** 的跨平台桌面上位机，用于控制 **DC3005U** 可编程电源 / 功耗分析仪：实时读取电压、电流、功率，绘制曲线、录制 CSV，设定输出并提供预设、序列、扫描等辅助功能。界面参考开源项目 [pd_pocket_pc_controller](https://github.com/ElluIFX/pd_pocket_pc_controller)，通信遵循 [协议文档](Communication/协议文档.md)。
 
-> 状态：开发中（workspace 版本 `0.3.0`）。根目录 [README.md](../README.md) 有快速开始说明。
+> 状态：开发中（workspace 版本 `0.3.1`）。根目录 [README.md](../README.md) 有快速开始说明。
 
 ## 特性
 - USB 直连（WinUSB / libusb Bulk，VID `0x0408` PID `0x1043`），无需串口驱动
@@ -13,7 +13,7 @@
 - txt 采集日志（含事件、自动分文件、进程崩溃最多丢 1 s、断电最多丢 5 s），分析窗口回放、区间统计（RMS、Wh、mAh）、导出
 - 预设组、序列执行、功率闭环、直流扫描、函数发生器、电池模拟（上位机循环下发设定实现）
 - 暗色 / 亮色主题，中文 / 英文界面，单文件可执行
-- 可选（P2）：本地 HTTP 接口（默认关闭），供脚本或 AI 调用
+- 可选（P2）：本地 HTTP 接口（默认关闭），供脚本或 AI 调用；远程控制 skill 随安装包和 Release 发布，测试命令见 [用户手册](用户手册.md)
 
 ## 支持平台
 | 平台 | 状态 | 说明 |

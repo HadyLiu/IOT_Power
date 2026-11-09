@@ -18,11 +18,23 @@ cp -f packaging/icons/iot-power.svg packaging/icons/png/256x256.png dist/linux/i
 cp -f packaging/linux/iot-power.desktop dist/linux/
 cp -f packaging/linux/iot-power-portable.desktop dist/linux/iot-power.desktop.portable
 
+skill_src=".cursor/skills/iot-power-remote"
+if [[ ! -f "${skill_src}/SKILL.md" ]]; then
+  echo "missing remote-control skill: ${skill_src}/SKILL.md" >&2
+  exit 1
+fi
+rm -rf dist/linux/cursor-skill dist/windows/cursor-skill
+mkdir -p dist/linux/cursor-skill dist/windows/cursor-skill
+cp -a "$skill_src" dist/linux/cursor-skill/
+cp -a "$skill_src" dist/windows/cursor-skill/
+
 linux_pkg="dist/IOT_Power-${version}-linux-x86_64.tar.gz"
 win_pkg="dist/IOT_Power-${version}-windows-x64.zip"
-rm -f "$linux_pkg" "$win_pkg"
+skill_pkg="dist/IOT_Power-${version}-cursor-skill.zip"
+rm -f "$linux_pkg" "$win_pkg" "$skill_pkg"
 tar -C dist/linux -czf "$linux_pkg" .
 (cd dist/windows && zip -qr "../$(basename "$win_pkg")" .)
+(cd .cursor/skills && zip -qr "../../${skill_pkg}" iot-power-remote)
 
 deb_pkg=""
 if command -v cargo-deb >/dev/null 2>&1; then
@@ -42,5 +54,6 @@ fi
 
 echo "Linux:   dist/linux/iot-power, $linux_pkg"
 echo "Windows: dist/windows/iot-power.exe, $win_pkg"
+echo "Skill:   $skill_pkg"
 [[ -n "$deb_pkg" ]] && echo "Deb:     $deb_pkg"
 echo "SHA256:  dist/SHA256SUMS"

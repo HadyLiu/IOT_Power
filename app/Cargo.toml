@@ -54,4 +54,5 @@ assets = [
     ["../packaging/99-dc3005u.rules", "lib/udev/rules.d/", "644"],
     ["../Doc/用户手册.md", "usr/share/doc/iot-power/", "644"],
     ["../Doc/CHANGELOG.md", "usr/share/doc/iot-power/", "644"],
+    ["../.cursor/skills/iot-power-remote/SKILL.md", "usr/share/iot-power/cursor-skill/iot-power-remote/SKILL.md", "644"],
 ]

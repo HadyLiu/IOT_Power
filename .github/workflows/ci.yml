@@ -145,7 +145,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 编译并打包（Linux tar.gz/deb、Windows zip）
+      - name: 编译并打包（Linux tar.gz/deb、Windows zip、远程控制 skill）
         run: |
           mkdir -p dist
           docker run --rm \

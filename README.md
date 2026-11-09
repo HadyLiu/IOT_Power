@@ -2,7 +2,7 @@
 
 基于 **Rust + egui/eframe** 的跨平台桌面上位机，用于控制 **DC3005U** 可编程电源 / 功耗分析仪：实时读取电压、电流、功率，绘制曲线、录制数据，设定输出，并提供预设、序列、扫描、函数发生器、电池模拟等辅助功能。
 
-当前版本：`0.3.0`（见 workspace `Cargo.toml`）。仓库：https://github.com/HadyLiu/IOT_Power
+当前版本：`0.3.1`（见 workspace `Cargo.toml`）。仓库：https://github.com/HadyLiu/IOT_Power
 
 > 更完整的产品与设计文档在 [`Doc/`](Doc/README.md)。界面曾参考开源项目 [pd_pocket_pc_controller](https://github.com/ElluIFX/pd_pocket_pc_controller)；设备通信见 [协议文档](Doc/Communication/协议文档.md)。
 
@@ -13,7 +13,7 @@
 - **输出控制**：设定电压与限流（可配置安全边界）、ON/OFF、回显确认与失败回滚、急停；断线自动重连
 - **曲线与录制**：双曲线、区间回看与统计、CSV / txt 采集日志、自动分文件、记录分析与回放
 - **辅助功能**：预设组、序列执行、功率闭环、直流扫描、函数发生器、电池模拟（同一时刻只运行一个）
-- **其它**：暗色 / 亮色与自定义主题、中英界面、悬浮窗、可选本机 HTTP 接口（默认关闭，需 token）
+- **其它**：暗色 / 亮色与自定义主题、中英界面、悬浮窗、可选本机 HTTP 接口（默认关闭，需 token）；随包提供 Cursor 远程控制 skill
 - **模拟模式**：`--sim` 可在无硬件时用内置模拟设备调试
 
 ## 仓库结构
@@ -26,6 +26,7 @@
 | `Doc/` | PRD、架构、协议、构建与用户手册等 |
 | `packaging/` | udev 规则、桌面入口、图标、deb / Docker 等 |
 | `scripts/` | `docker-build.sh` 等构建脚本 |
+| `.cursor/skills/iot-power-remote/` | 远程控制 skill（打进便携包、`.deb` 和 Release） |
 
 ## 快速开始
 
@@ -87,15 +88,15 @@ bash scripts/docker-build.sh check  # fmt + clippy + test 等
 
 1. **编译镜像**：只有 GHCR 上还没有 `ghcr.io/hadyliu/iot-power-builder:latest` 时才构建并推送（即第一次推送）；之后都直接复用。`packaging/docker/Dockerfile` 改动后，需在 Actions 页面手动触发并勾选 `rebuild_image` 重建。
 2. **检查**：在镜像内跑 `packaging/docker/check.sh`（fmt、clippy、test、Windows 交叉编译检查）。push 到 `main` 和 PR 都会执行。
-3. **构建发布**：仅推送 `v*` tag 时执行，跑 `packaging/docker/compile.sh`，产物（Linux `tar.gz`/`deb`、Windows `zip`、`SHA256SUMS`）上传为 Artifact 并发布到 GitHub Release。
+3. **构建发布**：仅推送 `v*` tag 时执行，跑 `packaging/docker/compile.sh`，产物（Linux `tar.gz`/`deb`、Windows `zip`、`IOT_Power-<版本>-cursor-skill.zip`、`SHA256SUMS`）上传为 Artifact 并发布到 GitHub Release。
 
-同一提交同时推 `main` 和 `v*` tag 时，`main` 那次运行会自动跳过，只由 tag 那次运行完整流程（发版请一次推送：`git push origin main v0.3.0`）。
+同一提交同时推 `main` 和 `v*` tag 时，`main` 那次运行会自动跳过，只由 tag 那次运行完整流程（发版请一次推送：`git push origin main v0.3.1`）。
 
 发版示例：
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.3.1
+git push origin v0.3.1
 ```
 
 ## 文档
