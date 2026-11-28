@@ -544,6 +544,11 @@ impl Worker {
                 let next_try = Instant::now() + RECONNECT_PERIOD;
                 self.set_link(Link::Waiting { next_try }, LinkState::Connecting { waiting_device: true });
             }
+            #[cfg(target_os = "android")]
+            Err(DeviceError::Permission) => {
+                let next_try = Instant::now() + RECONNECT_PERIOD;
+                self.set_link(Link::Waiting { next_try }, LinkState::Connecting { waiting_device: false });
+            }
             Err(e) => {
                 self.emit(Event::Error(e));
                 self.set_link(Link::Idle, LinkState::Disconnected);

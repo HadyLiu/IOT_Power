@@ -10,6 +10,11 @@ license.workspace = true
 name = "iot-power"
 path = "src/main.rs"
 
+[lib]
+name = "iot_power"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
 [dependencies]
 dc3005u-proto.workspace = true
 dc3005u-usb.workspace = true
@@ -18,14 +23,20 @@ log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 directories = "6"
-eframe = "0.36.2"
 env_logger = "0.11"
 egui_plot = "0.37"
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
-rfd = "0.17.2"
 tiny_http = "0.12.0"
 getrandom = "0.4.3"
 fastrand = "2.5.0"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = "0.36.2"
+rfd = "0.17.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.36.2", default-features = false, features = ["android-native-activity", "default_fonts", "wgpu"] }
+winit = { version = "0.30.13", default-features = false, features = ["android-native-activity"] }
 
 [build-dependencies]
 winresource = "0.1.31"

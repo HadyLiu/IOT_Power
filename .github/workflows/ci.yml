@@ -1,9 +1,9 @@
 name: CI
 
-# 流程：image（GHCR 上没有编译镜像时才构建一次）→ check（fmt/clippy/test/Windows 检查）→ build（仅打 tag 时）。
+# 流程：image（缺少镜像或 Dockerfile 变更时构建）→ check（fmt/clippy/test/交叉检查）→ build（仅打 tag 时）。
 #   - push 到 main、PR：image → check
 #   - 推送 v* tag：image → check → build（产物上传并发布到 GitHub Release）
-#   - 手动触发：可勾选 rebuild_image 强制重建镜像（Dockerfile 改动后用）
+#   - 手动触发：可勾选 rebuild_image 强制重建镜像
 on:
   push:
     branches: [main]
@@ -54,6 +54,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -65,7 +67,18 @@ jobs:
       - name: 检查镜像是否已存在
         id: exists
         run: |
-          if [ "${{ inputs.rebuild_image }}" = "true" ]; then
+          force=false
+          if [ "$EVENT_NAME" = "push" ]; then
+            base="$BEFORE_SHA"
+            if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
+              base="$(git rev-parse "${CURRENT_SHA}^" 2>/dev/null || true)"
+            fi
+            if [ -n "$base" ] && ! git diff --quiet "$base" "$CURRENT_SHA" -- packaging/docker/Dockerfile; then
+              force=true
+              echo "Dockerfile changed; rebuilding the builder image"
+            fi
+          fi
+          if [ "$REBUILD_IMAGE" = "true" ] || [ "$force" = "true" ]; then
             echo "found=false" >> "$GITHUB_OUTPUT"
           elif docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
             echo "found=true" >> "$GITHUB_OUTPUT"
@@ -74,6 +87,11 @@ jobs:
             echo "found=false" >> "$GITHUB_OUTPUT"
             echo "镜像 $IMAGE 不存在，开始首次构建"
           fi
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+          REBUILD_IMAGE: ${{ inputs.rebuild_image }}
 
       - uses: docker/setup-buildx-action@v3
         if: steps.exists.outputs.found == 'false'
@@ -116,7 +134,7 @@ jobs:
           key: cargo-check-${{ hashFiles('Cargo.lock') }}
           restore-keys: cargo-check-
 
-      - name: fmt、clippy、test、Windows 检查
+      - name: fmt、clippy、test、Windows 和 Android 检查
         run: |
           mkdir -p .ci-cache/registry .ci-cache/git .ci-cache/target
           docker run --rm \
@@ -145,7 +163,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 编译并打包（Linux tar.gz/deb、Windows zip、远程控制 skill）
+      - name: 编译并打包（Linux、Windows、Android APK、远程控制 skill）
         run: |
           mkdir -p dist
           docker run --rm \
@@ -162,6 +180,7 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.deb
+            dist/*.apk
             dist/SHA256SUMS
 
       - name: 发布到 GitHub Release
@@ -171,5 +190,6 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.deb
+            dist/*.apk
             dist/SHA256SUMS
           generate_release_notes: true

@@ -1,0 +1,28 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "org.hady.iotpower"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "org.hady.iotpower"
+        minSdk 26
+        targetSdk 35
+        versionCode providers.gradleProperty("appVersionCode").get().toInteger()
+        versionName providers.gradleProperty("appVersionName").get()
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}

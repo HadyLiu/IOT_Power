@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# 在编译镜像内运行：生成 Linux 与 Windows 发布程序，输出到 dist/。
+# 在编译镜像内运行：生成 Linux、Windows 与 Android 发布程序，输出到 dist/。
 set -euo pipefail
 cd /src
 
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+apk="dist/IOT_Power-${version}-android-arm64.apk"
 
 cargo build --release --locked -p iot-power
 cargo build --release --locked --target x86_64-pc-windows-gnu -p iot-power
+bash scripts/build-android.sh
 
 rm -rf dist/linux dist/windows
 mkdir -p dist/linux dist/windows
@@ -46,7 +48,7 @@ if command -v cargo-deb >/dev/null 2>&1; then
 else
   echo "cargo-deb not installed, skipping .deb" >&2
 fi
-(cd dist && sha256sum ./*.tar.gz ./*.zip ./*.deb 2>/dev/null > SHA256SUMS || true)
+(cd dist && sha256sum ./*.tar.gz ./*.zip ./*.deb ./*.apk 2>/dev/null > SHA256SUMS || true)
 
 if [[ -n "${HOST_UID:-}" && -n "${HOST_GID:-}" ]]; then
   chown -R "${HOST_UID}:${HOST_GID}" dist
@@ -54,6 +56,7 @@ fi
 
 echo "Linux:   dist/linux/iot-power, $linux_pkg"
 echo "Windows: dist/windows/iot-power.exe, $win_pkg"
+echo "Android: $apk"
 echo "Skill:   $skill_pkg"
 [[ -n "$deb_pkg" ]] && echo "Deb:     $deb_pkg"
 echo "SHA256:  dist/SHA256SUMS"

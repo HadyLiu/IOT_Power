@@ -89,7 +89,7 @@ fn event_text(e: &LogEvent) -> String {
 }
 
 fn pick_logs() -> Option<Vec<PathBuf>> {
-    rfd::FileDialog::new().add_filter(t("txt_filter"), &["txt"]).pick_files().filter(|v| !v.is_empty())
+    crate::file_dialog::FileDialog::new().add_filter(t("txt_filter"), &["txt"]).pick_files().filter(|v| !v.is_empty())
 }
 
 fn stats_grid(ui: &mut egui::Ui, s: &RangeStats) {
@@ -139,7 +139,7 @@ fn ready_ui(w: &mut AnalysisWindow, ui: &mut egui::Ui, pal: &Palette, toast: &mu
     ui.horizontal_wrapped(|ui| {
         if ui.button(t("ana_export")).clicked() {
             let (lo, hi) = d.index_range(w.sel.0, w.sel.1);
-            if let Some(p) = rfd::FileDialog::new()
+            if let Some(p) = crate::file_dialog::FileDialog::new()
                 .add_filter(t("csv_filter"), &["csv"])
                 .set_file_name("iot_power_range.csv")
                 .save_file()

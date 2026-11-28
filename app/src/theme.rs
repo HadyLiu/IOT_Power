@@ -209,6 +209,9 @@ fn font_candidates() -> Vec<(std::path::PathBuf, u32)> {
     } else if cfg!(target_os = "macos") {
         v.push(("/System/Library/Fonts/PingFang.ttc".into(), 0));
         v.push(("/System/Library/Fonts/STHeiti Light.ttc".into(), 0));
+    } else if cfg!(target_os = "android") {
+        v.push(("/system/fonts/NotoSansCJK-Regular.ttc".into(), 2));
+        v.push(("/system/fonts/NotoSansCJK-Regular.ttc".into(), 0));
     } else {
         // NotoSansCJK-Regular.ttc 的第 2 个字形是简体中文（SC）
         for p in [

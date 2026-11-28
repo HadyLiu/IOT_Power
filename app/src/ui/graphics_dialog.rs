@@ -266,7 +266,8 @@ pub fn draw(app: &mut App, d: &mut GraphicsDialog, ctx: &egui::Context) -> bool 
                         let shown = s.record_dir().display().to_string();
                         ui.label(RichText::new(shown).monospace().small());
                         if ui.small_button("…").clicked()
-                            && let Some(p) = rfd::FileDialog::new().set_directory(s.record_dir()).pick_folder()
+                            && let Some(p) =
+                                crate::file_dialog::FileDialog::new().set_directory(s.record_dir()).pick_folder()
                         {
                             s.record_dir = p.to_string_lossy().into_owned();
                         }

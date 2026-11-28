@@ -849,8 +849,10 @@ fn seq_edit_modal(app: &mut App, ctx: &egui::Context, pal: &Palette) {
 }
 
 fn save_seq(app: &mut App) {
-    let Some(path) =
-        rfd::FileDialog::new().add_filter(t("txt_filter"), &["txt"]).set_file_name("sequence.txt").save_file()
+    let Some(path) = crate::file_dialog::FileDialog::new()
+        .add_filter(t("txt_filter"), &["txt"])
+        .set_file_name("sequence.txt")
+        .save_file()
     else {
         return;
     };
@@ -860,7 +862,9 @@ fn save_seq(app: &mut App) {
 }
 
 fn load_seq(app: &mut App) {
-    let Some(path) = rfd::FileDialog::new().add_filter(t("txt_filter"), &["txt"]).pick_file() else { return };
+    let Some(path) = crate::file_dialog::FileDialog::new().add_filter(t("txt_filter"), &["txt"]).pick_file() else {
+        return;
+    };
     let text = match std::fs::read_to_string(&path) {
         Ok(s) => s,
         Err(e) => {
@@ -906,7 +910,7 @@ fn battery_page(app: &mut App, ui: &mut egui::Ui, pal: &Palette) {
     ui.horizontal(|ui| {
         ui.add_enabled_ui(!running, |ui| {
             if ui.button(t("bat_load_curve")).clicked()
-                && let Some(p) = rfd::FileDialog::new().add_filter(t("csv_filter"), &["csv"]).pick_file()
+                && let Some(p) = crate::file_dialog::FileDialog::new().add_filter(t("csv_filter"), &["csv"]).pick_file()
             {
                 match load_curve(&p.to_string_lossy()) {
                     Ok(c) => {

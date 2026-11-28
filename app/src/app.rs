@@ -686,7 +686,7 @@ impl App {
     }
 
     pub fn dump_buffer(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
+        let Some(path) = crate::file_dialog::FileDialog::new()
             .set_title(t("dump_dialog"))
             .add_filter(t("csv_filter"), &["csv"])
             .set_file_name("iot_power_buffer_dump.csv")

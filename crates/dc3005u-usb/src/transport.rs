@@ -1,8 +1,12 @@
 use std::time::Duration;
 
-use dc3005u_proto::{EP_IN, EP_OUT, INTERFACE, PID, VID};
+use dc3005u_proto::{EP_IN, EP_OUT, INTERFACE};
+#[cfg(not(target_os = "android"))]
+use dc3005u_proto::{PID, VID};
 use nusb::MaybeFuture;
 use nusb::transfer::{Buffer, Bulk, In, Out, TransferError};
+#[cfg(target_os = "android")]
+use std::os::fd::FromRawFd;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum TransportError {
@@ -39,6 +43,7 @@ pub trait Connector: Send {
 }
 
 /// 真实设备：nusb（Windows 走 WinUSB，Linux 走 usbfs）。多设备时连第一台。
+#[cfg(not(target_os = "android"))]
 #[derive(Default)]
 pub struct NusbConnector;
 
@@ -51,6 +56,7 @@ fn map_open_err(e: nusb::Error) -> OpenError {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 impl Connector for NusbConnector {
     fn open(&mut self) -> Result<Box<dyn Transport>, OpenError> {
         let info = nusb::list_devices()
@@ -100,4 +106,15 @@ impl Transport for NusbTransport {
         }
         Ok(c.buffer.into_vec())
     }
+}
+
+#[cfg(target_os = "android")]
+pub(crate) fn open_android_transport() -> Result<Box<dyn Transport>, OpenError> {
+    let fd = crate::android::open_device_fd()?;
+    let fd = unsafe { std::os::fd::OwnedFd::from_raw_fd(fd) };
+    let device = nusb::Device::from_fd(fd).wait().map_err(map_open_err)?;
+    let interface = device.claim_interface(INTERFACE).wait().map_err(map_open_err)?;
+    let ep_out = interface.endpoint::<Bulk, Out>(EP_OUT).map_err(|e| OpenError::Io(e.to_string()))?;
+    let ep_in = interface.endpoint::<Bulk, In>(EP_IN).map_err(|e| OpenError::Io(e.to_string()))?;
+    Ok(Box::new(NusbTransport { ep_out, ep_in, _interface: interface }))
 }

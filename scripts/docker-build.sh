@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 用编译镜像 rust-cross-builder 编译 IOT_Power 或 Cross-SystemConnect。
+# 用编译镜像 rust-cross-builder 编译 IOT_Power（Linux/Windows/Android）或 Cross-SystemConnect。
 # 镜像已存在则复用；不存在或传 --image 时才构建（packaging/docker/Dockerfile，自包含，基于官方 rust 镜像）。
-#   bash scripts/docker-build.sh               # IOT_Power：Linux + Windows → dist/
+#   bash scripts/docker-build.sh               # IOT_Power：Linux + Windows + Android APK → dist/
 #   bash scripts/docker-build.sh check         # IOT_Power：fmt + clippy + test + Windows check
 #   bash scripts/docker-build.sh csc           # Cross-SystemConnect：Linux + Windows → <csc>/dist/
 #   bash scripts/docker-build.sh shell         # 进入容器（源码挂载在 /src）

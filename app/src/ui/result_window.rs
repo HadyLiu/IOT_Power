@@ -103,8 +103,10 @@ impl ResultWindow {
 }
 
 fn export(app: &mut App, pts: &[[f64; 2]], xl: &str, yl: &str) {
-    let Some(path) =
-        rfd::FileDialog::new().add_filter(t("csv_filter"), &["csv"]).set_file_name("iot_power_result.csv").save_file()
+    let Some(path) = crate::file_dialog::FileDialog::new()
+        .add_filter(t("csv_filter"), &["csv"])
+        .set_file_name("iot_power_result.csv")
+        .save_file()
     else {
         return;
     };

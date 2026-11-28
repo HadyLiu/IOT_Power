@@ -466,6 +466,10 @@ impl Settings {
         if !self.record_dir.trim().is_empty() {
             return PathBuf::from(self.record_dir.trim());
         }
+        #[cfg(target_os = "android")]
+        if let Some(home) = std::env::var_os("HOME") {
+            return PathBuf::from(home).join("Documents").join("IOT_Power");
+        }
         directories::UserDirs::new()
             .and_then(|u| u.document_dir().map(Path::to_path_buf))
             .unwrap_or_else(|| std::env::current_dir().unwrap_or_default())
