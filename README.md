@@ -99,15 +99,13 @@ bash scripts/docker-build.sh check  # fmt + clippy + test 等
 
 1. **编译镜像**：首次构建时推送 GHCR；主分支上的 `packaging/docker/Dockerfile` 改动会自动重建并推送。也可在 Actions 页面手动勾选 `rebuild_image`。
 2. **检查**：在镜像内跑 `packaging/docker/check.sh`（fmt、clippy、test、Windows 和 Android 交叉编译检查）。push 到 `main` 和 PR 都会执行。
-3. **构建发布**：仅推送 `v*` tag 时执行，跑 `packaging/docker/compile.sh`，产物（Linux `tar.gz`/`deb`、Windows `zip`、Android arm64 APK、`IOT_Power-<版本>-cursor-skill.zip`、`SHA256SUMS`）上传为 Artifact 并发布到 GitHub Release。
+3. **构建发布**：推送 `main` 时检查同一 commit 是否已有 `v*` tag；若有，跑 `packaging/docker/compile.sh`，并将产物（Linux `tar.gz`/`deb`、Windows `zip`、Android arm64 APK、`IOT_Power-<版本>-cursor-skill.zip`、`SHA256SUMS`）上传为 Artifact 并发布到 GitHub Release。单独推 tag 不触发工作流。
 
-同一提交同时推 `main` 和 `v*` tag 时，`main` 那次运行会自动跳过，只由 tag 那次运行完整流程（发版请一次推送：`git push origin main v0.3.2`）。
-
-发版示例：
+发版时让 tag 指向本次版本提交，并同时推送两个 ref：
 
 ```bash
 git tag v0.3.2
-git push origin v0.3.2
+git push origin main v0.3.2
 ```
 
 ## 文档

@@ -1,13 +1,11 @@
 name: CI
 
-# 流程：image（缺少镜像或 Dockerfile 变更时构建）→ check（fmt/clippy/test/交叉检查）→ build（仅打 tag 时）。
-#   - push 到 main、PR：image → check
-#   - 推送 v* tag：image → check → build（产物上传并发布到 GitHub Release）
+# 流程：main 推送 / PR → image → check；main 推送的提交若已有 v* tag，则额外 build 并发布。
+#   - 单独推送 tag 不触发工作流；发版时同时推送 main 和 v* tag。
 #   - 手动触发：可勾选 rebuild_image 强制重建镜像
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -25,29 +23,42 @@ env:
 
 jobs:
   plan:
-    name: 判断是否跳过
+    name: 检查发布 tag
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
-      skip: ${{ steps.p.outputs.skip }}
+      release_tag: ${{ steps.p.outputs.release_tag }}
     steps:
       - id: p
-        # 同一提交同时推 main 和 v* tag 时，main 这次运行跳过，只由 tag 那次运行完整流程。
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          skip=false
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
-            if git ls-remote --tags "https://github.com/${{ github.repository }}.git" 'v*' | grep -q "${{ github.sha }}"; then
-              skip=true
-              echo "提交 ${{ github.sha }} 已有 v* tag，本次运行跳过，由 tag 运行负责"
-            fi
+          release_tag=''
+          if [ "$EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            release_tag="$(git ls-remote --tags "https://github.com/${REPOSITORY}.git" |
+              awk -v sha="$GITHUB_SHA" '
+                $1 == sha {
+                  ref = $2
+                  sub(/\^\{\}$/, "", ref)
+                  if (ref ~ /^refs\/tags\/v/) {
+                    sub(/^refs\/tags\//, "", ref)
+                    print ref
+                    exit
+                  }
+                }')"
           fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$release_tag" ]; then
+            echo "Detected release tag $release_tag for $GITHUB_SHA"
+          fi
 
   image:
     name: 编译镜像
     needs: plan
-    if: needs.plan.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -147,8 +158,8 @@ jobs:
 
   build:
     name: 构建发布
-    needs: check
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [plan, check]
+    if: needs.plan.outputs.release_tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -175,7 +186,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: IOT_Power-${{ github.ref_name }}
+          name: IOT_Power-${{ needs.plan.outputs.release_tag }}
           path: |
             dist/*.tar.gz
             dist/*.zip
@@ -186,6 +197,7 @@ jobs:
       - name: 发布到 GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.plan.outputs.release_tag }}
           files: |
             dist/*.tar.gz
             dist/*.zip
