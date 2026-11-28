@@ -19,7 +19,11 @@ use crate::ui::widgets::hms;
 
 pub fn draw(app: &mut App, ui: &mut egui::Ui) {
     let pal = app.pal;
+    #[cfg(target_os = "android")]
+    let top_inset = crate::android_content_top_inset_points(ui.ctx().pixels_per_point());
     egui::Panel::top("status").show(ui, |ui| {
+        #[cfg(target_os = "android")]
+        ui.add_space(top_inset);
         status_panel::draw(app, ui, &pal);
         banners(app, ui, &pal);
     });

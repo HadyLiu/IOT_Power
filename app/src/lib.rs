@@ -20,6 +20,9 @@ mod ui;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+#[cfg(target_os = "android")]
+use std::sync::Mutex;
+
 use crossbeam_channel::Sender;
 #[cfg(not(target_os = "android"))]
 use dc3005u_usb::NusbConnector;
@@ -34,6 +37,8 @@ use winit::platform::android::activity::AndroidApp;
 
 static PANIC_DEV: OnceLock<Sender<Cmd>> = OnceLock::new();
 static PANIC_DATA: OnceLock<Sender<DataCmd>> = OnceLock::new();
+#[cfg(target_os = "android")]
+static ANDROID_APP: OnceLock<Mutex<Option<AndroidApp>>> = OnceLock::new();
 
 /// 崩溃时尽力关输出、把录制写盘，并在配置目录留 crash.log
 fn install_panic_hook() {
@@ -95,9 +100,18 @@ pub fn run() -> eframe::Result {
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 pub fn android_main(app: AndroidApp) {
+    *ANDROID_APP.get_or_init(|| Mutex::new(None)).lock().unwrap() = Some(app.clone());
     if let Err(e) = run_with_android_app(Some(app)) {
         log::error!("Android application failed: {e}");
     }
+}
+
+#[cfg(target_os = "android")]
+pub(crate) fn android_content_top_inset_points(pixels_per_point: f32) -> f32 {
+    let app = ANDROID_APP.get().expect("Android app is initialized");
+    let app = app.lock().unwrap();
+    let top = app.as_ref().expect("Android app is initialized").content_rect().top.max(0);
+    top as f32 / pixels_per_point
 }
 
 fn run_with_android_app(

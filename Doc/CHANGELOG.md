@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-28
+
+### 修复
+- Android 顶部指标区按 NativeActivity 的 content rect 避让系统状态栏，避免状态栏图标覆盖界面。
+
 ## [0.3.4] - 2026-11-28
 
 ### 修复
@@ -117,7 +122,8 @@
 ### 移除
 - `PD_Pocket上位机_产品文档.md`：内容已拆分整理进 PRD / 界面设计 / 架构设计。
 
-[Unreleased]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.1...v0.3.2
