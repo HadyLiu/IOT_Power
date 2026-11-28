@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-11-28
+
+### 修复
+- Android 使用项目图标，并避开状态栏与导航栏区域，防止顶部功能栏重叠。
+
 ## [0.3.2] - 2026-11-28
 
 ### 新增
@@ -107,7 +112,8 @@
 ### 移除
 - `PD_Pocket上位机_产品文档.md`：内容已拆分整理进 PRD / 界面设计 / 架构设计。
 
-[Unreleased]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/HadyLiu/IOT_Power/compare/v0.3.0...v0.3.1
 [0.1.0]: https://github.com/待定/IOT_Power/releases/tag/v0.1.0

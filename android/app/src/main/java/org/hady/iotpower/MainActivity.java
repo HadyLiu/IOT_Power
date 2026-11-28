@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Insets;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
@@ -13,6 +14,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
+import android.view.View;
+import android.view.WindowInsets;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -53,6 +56,7 @@ public final class MainActivity extends NativeActivity {
     public void onCreate(android.os.Bundle state) {
         super.onCreate(state);
         instance = this;
+        applySystemBarInsets();
         IntentFilter filter = new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(detachedReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
@@ -60,6 +64,34 @@ public final class MainActivity extends NativeActivity {
             registerReceiver(detachedReceiver, filter);
         }
         handlePermissionResult(getIntent());
+    }
+
+    private void applySystemBarInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return;
+        }
+
+        getWindow().setDecorFitsSystemWindows(false);
+        View content = findViewById(android.R.id.content);
+        int left = content.getPaddingLeft();
+        int top = content.getPaddingTop();
+        int right = content.getPaddingRight();
+        int bottom = content.getPaddingBottom();
+        content.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets systemBars = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(
+                    left + systemBars.left,
+                    top + systemBars.top,
+                    right + systemBars.right,
+                    bottom + systemBars.bottom);
+            return insets.inset(
+                    systemBars.left,
+                    systemBars.top,
+                    systemBars.right,
+                    systemBars.bottom);
+        });
+        content.requestApplyInsets();
     }
 
     @Override
